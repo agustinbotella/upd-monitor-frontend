@@ -78,9 +78,42 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ service, checks, onEdit, onRe
   return (
     <div className="bg-white rounded-lg shadow">
       {/* Service Header */}
-      <div className="p-6 border-b border-gray-200">
+      <div className="p-4 sm:p-6 border-b border-gray-200">
         <div className="space-y-4">
-          <div className="flex items-start justify-between">
+          {/* Mobile: Stack everything vertically */}
+          <div className="block sm:hidden space-y-3">
+            <div className="min-w-0">
+              <div className="space-y-2">
+                <h3 className="text-lg font-semibold text-gray-900 break-words">{service.name}</h3>
+                <div className="flex items-center space-x-2 flex-wrap">
+                  {getStatusBadge(service.lastStatus)}
+                  <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                    {calculateUptimePercentage().toFixed(1)}% uptime
+                  </span>
+                </div>
+              </div>
+              <p className="text-sm text-gray-500 break-all mt-1">{service.url}</p>
+            </div>
+            
+            <div className="flex space-x-2">
+              <button
+                onClick={() => onEdit(service)}
+                className="bg-purple-100 hover:bg-purple-200 text-purple-700 px-3 py-1 rounded text-sm transition-colors flex-1"
+              >
+                Edit
+              </button>
+              <button
+                onClick={deleteService}
+                disabled={isDeleting}
+                className="bg-red-100 hover:bg-red-200 text-red-700 px-3 py-1 rounded text-sm disabled:opacity-50 transition-colors flex-1"
+              >
+                {isDeleting ? 'Deleting...' : 'Delete'}
+              </button>
+            </div>
+          </div>
+
+          {/* Desktop: Original horizontal layout */}
+          <div className="hidden sm:flex items-start justify-between">
             <div className="min-w-0 flex-1 pr-4">
               <div className="flex items-center space-x-2 flex-wrap mb-1">
                 <h3 className="text-lg font-semibold text-gray-900 truncate">{service.name}</h3>
@@ -118,7 +151,7 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ service, checks, onEdit, onRe
       </div>
 
       {/* Uptime Chart */}
-      <div className="p-6">
+      <div className="p-4 sm:p-6">
         <UptimeChart service={service} checks={checks} />
       </div>
     </div>

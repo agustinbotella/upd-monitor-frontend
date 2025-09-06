@@ -149,7 +149,7 @@ const UptimeChart: React.FC<UptimeChartProps> = ({ service: _service, checks }) 
       <div className="block md:hidden">
         <div className="space-y-1">
           {mobileRows.map((row, rowIndex) => (
-            <div key={rowIndex} className="flex space-x-1">
+            <div key={rowIndex} className="flex space-x-1 justify-start">
               {row.map((day) => (
                 <div
                   key={day.date}

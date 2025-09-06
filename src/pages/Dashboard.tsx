@@ -127,15 +127,15 @@ const Dashboard: React.FC = () => {
         {/* Header */}
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 sm:p-6">
           <div className="flex flex-col space-y-4 sm:flex-row sm:items-center sm:justify-between sm:space-y-0">
-            <div className="flex flex-col space-y-2 sm:flex-row sm:items-center sm:space-y-0 sm:space-x-4 min-w-0">
+            <div className="flex flex-col space-y-2 sm:flex-row sm:items-center sm:space-y-0 sm:space-x-4 min-w-0 flex-1 pr-0 sm:pr-4">
               <div className="flex items-center space-x-2 min-w-0">
                 <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse flex-shrink-0"></div>
-                <span className="text-base sm:text-lg font-semibold text-gray-900 truncate">
+                <span className="text-base sm:text-lg font-semibold text-gray-900 break-words">
                   Monitoring {services.length} service{services.length !== 1 ? 's' : ''}
                 </span>
               </div>
               {services.length > 0 && (
-                <div className="text-sm text-gray-500 whitespace-nowrap">
+                <div className="text-sm text-gray-500">
                   {services.filter(service => service.lastStatus?.toLowerCase() === 'up').length} of {services.length} services up
                 </div>
               )}
@@ -144,7 +144,7 @@ const Dashboard: React.FC = () => {
               onClick={handleCreateService}
               className="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg transition-colors flex items-center justify-center space-x-2 w-full sm:w-auto flex-shrink-0"
             >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
               </svg>
               <span>Add Service</span>
@@ -163,31 +163,70 @@ const Dashboard: React.FC = () => {
             <div className="space-y-4">
               {[...Array(3)].map((_, i) => (
                 <div key={i} className="bg-white rounded-lg shadow animate-pulse">
-                  <div className="p-6 border-b border-gray-200">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center space-x-4">
+                  <div className="p-4 sm:p-6 border-b border-gray-200">
+                    {/* Mobile skeleton layout */}
+                    <div className="block sm:hidden space-y-3">
+                      <div className="space-y-2">
+                        <div className="h-5 bg-gray-200 rounded w-3/4"></div>
+                        <div className="flex items-center space-x-2">
+                          <div className="h-6 bg-gray-200 rounded w-16"></div>
+                          <div className="h-6 bg-gray-200 rounded w-20"></div>
+                        </div>
+                        <div className="h-4 bg-gray-200 rounded w-full"></div>
+                      </div>
+                      <div className="flex space-x-2">
+                        <div className="h-8 bg-gray-200 rounded flex-1"></div>
+                        <div className="h-8 bg-gray-200 rounded flex-1"></div>
+                      </div>
+                      <div className="space-y-1 text-sm">
+                        <div className="h-4 bg-gray-200 rounded w-32"></div>
+                        <div className="h-4 bg-gray-200 rounded w-28"></div>
+                        <div className="h-4 bg-gray-200 rounded w-24"></div>
+                      </div>
+                    </div>
+
+                    {/* Desktop skeleton layout */}
+                    <div className="hidden sm:flex items-center justify-between">
+                      <div className="flex items-center space-x-4 flex-1">
                         <div>
                           <div className="h-5 bg-gray-200 rounded w-48 mb-2"></div>
                           <div className="h-4 bg-gray-200 rounded w-64"></div>
                         </div>
                         <div className="h-6 bg-gray-200 rounded w-16"></div>
+                        <div className="h-6 bg-gray-200 rounded w-20"></div>
                       </div>
-                      <div className="flex space-x-2">
-                        <div className="h-8 bg-gray-200 rounded w-20"></div>
+                      <div className="flex space-x-2 flex-shrink-0">
                         <div className="h-8 bg-gray-200 rounded w-16"></div>
                         <div className="h-8 bg-gray-200 rounded w-20"></div>
                       </div>
                     </div>
                   </div>
-                  <div className="p-6">
-                    <div className="space-y-1">
-                      {[...Array(5)].map((_, weekIndex) => (
-                        <div key={weekIndex} className="flex space-x-1">
-                          {[...Array(7)].map((_, dayIndex) => (
+                  <div className="p-4 sm:p-6">
+                    <div className="mb-4">
+                      <div className="h-4 bg-gray-200 rounded w-24"></div>
+                    </div>
+                    {/* Desktop chart skeleton */}
+                    <div className="hidden md:block">
+                      <div className="flex space-x-1">
+                        {[...Array(30)].map((_, dayIndex) => (
+                          <div key={dayIndex} className="w-4 h-4 bg-gray-200 rounded-sm"></div>
+                        ))}
+                      </div>
+                    </div>
+                    {/* Mobile chart skeleton - 2 rows of 15 */}
+                    <div className="block md:hidden">
+                      <div className="space-y-1">
+                        <div className="flex space-x-1">
+                          {[...Array(15)].map((_, dayIndex) => (
                             <div key={dayIndex} className="w-4 h-4 bg-gray-200 rounded-sm"></div>
                           ))}
                         </div>
-                      ))}
+                        <div className="flex space-x-1">
+                          {[...Array(15)].map((_, dayIndex) => (
+                            <div key={dayIndex + 15} className="w-4 h-4 bg-gray-200 rounded-sm"></div>
+                          ))}
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>

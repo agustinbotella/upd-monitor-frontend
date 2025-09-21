@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { formatRelativeTime } from '../utils/date';
 import UptimeChart from './UptimeChart';
 import type { Service, ServiceCheck } from '../types';
-import { servicesApi } from '../services/api';
+import { servicesApi, checksApi } from '../services/api';
 
 interface ServiceCardProps {
   service: Service;
@@ -13,6 +13,24 @@ interface ServiceCardProps {
 
 const ServiceCard: React.FC<ServiceCardProps> = ({ service, checks, onEdit, onRefresh }) => {
   const [isDeleting, setIsDeleting] = useState(false);
+  const [recentChecks, setRecentChecks] = useState<ServiceCheck[]>([]);
+
+  // Fetch recent checks for this service
+  useEffect(() => {
+    const fetchRecentChecks = async () => {
+      try {
+        const checks = await checksApi.getAll({
+          serviceId: service.id,
+          limit: 5
+        });
+        setRecentChecks(checks);
+      } catch (error) {
+        console.error('Error fetching recent checks:', error);
+      }
+    };
+
+    fetchRecentChecks();
+  }, [service.id, service.lastCheckedAt]); // Re-fetch when service updates
 
   // Calculate 30-day uptime percentage
   const calculateUptimePercentage = () => {
@@ -153,6 +171,42 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ service, checks, onEdit, onRe
       {/* Uptime Chart */}
       <div className="p-4 sm:p-6">
         <UptimeChart service={service} checks={checks} />
+      </div>
+
+      {/* Recent Requests */}
+      <div className="p-4 sm:p-6 border-t border-gray-200">
+        <h4 className="text-sm font-medium text-gray-900 mb-3">Recent Requests (Last 5)</h4>
+        {recentChecks.length === 0 ? (
+          <p className="text-sm text-gray-500">No recent requests available</p>
+        ) : (
+          <div className="space-y-2">
+            {recentChecks.map((check, index) => (
+              <div key={check.id} className="flex items-center justify-between py-2 px-3 bg-gray-50 rounded-lg">
+                <div className="flex items-center space-x-3">
+                  <span className="text-xs text-gray-500">#{recentChecks.length - index}</span>
+                  <div className="flex items-center space-x-2">
+                    {check.ok ? (
+                      <span className="inline-flex items-center w-2 h-2 bg-green-400 rounded-full"></span>
+                    ) : (
+                      <span className="inline-flex items-center w-2 h-2 bg-red-400 rounded-full"></span>
+                    )}
+                    <span className="text-sm text-gray-700">
+                      {check.statusCode ? `${check.statusCode}` : 'N/A'}
+                    </span>
+                  </div>
+                </div>
+                <div className="flex items-center space-x-3 text-sm">
+                  <span className="font-medium text-gray-900">
+                    {check.latencyMs}ms
+                  </span>
+                  <span className="text-gray-500">
+                    {formatRelativeTime(check.checkedAt)}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

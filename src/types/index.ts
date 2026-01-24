@@ -32,6 +32,7 @@ export interface ServiceCheck {
   latencyMs: number;
   statusCode?: number | null;
   errorText?: string | null;
+  responseBody?: string | null;
   checkedAt: string;
   service?: {
     id: string;

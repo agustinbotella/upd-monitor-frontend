@@ -14,6 +14,19 @@ interface ServiceCardProps {
 const ServiceCard: React.FC<ServiceCardProps> = ({ service, checks, onEdit, onRefresh }) => {
   const [isDeleting, setIsDeleting] = useState(false);
   const [recentChecks, setRecentChecks] = useState<ServiceCheck[]>([]);
+  const [expandedChecks, setExpandedChecks] = useState<Set<string>>(new Set());
+
+  const toggleExpanded = (checkId: string) => {
+    setExpandedChecks(prev => {
+      const next = new Set(prev);
+      if (next.has(checkId)) {
+        next.delete(checkId);
+      } else {
+        next.add(checkId);
+      }
+      return next;
+    });
+  };
 
   // Fetch recent checks for this service
   useEffect(() => {
@@ -180,31 +193,50 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ service, checks, onEdit, onRe
           <p className="text-sm text-gray-500">No recent requests available</p>
         ) : (
           <div className="space-y-2">
-            {recentChecks.map((check, index) => (
-              <div key={check.id} className="flex items-center justify-between py-2 px-3 bg-gray-50 rounded-lg">
-                <div className="flex items-center space-x-3">
-                  <span className="text-xs text-gray-500">#{recentChecks.length - index}</span>
-                  <div className="flex items-center space-x-2">
-                    {check.ok ? (
-                      <span className="inline-flex items-center w-2 h-2 bg-green-400 rounded-full"></span>
-                    ) : (
-                      <span className="inline-flex items-center w-2 h-2 bg-red-400 rounded-full"></span>
-                    )}
-                    <span className="text-sm text-gray-700">
-                      {check.statusCode ? `${check.statusCode}` : 'N/A'}
-                    </span>
+            {recentChecks.map((check, index) => {
+              const isExpanded = expandedChecks.has(check.id);
+              const hasContent = check.responseBody || check.errorText;
+              return (
+                <div key={check.id}>
+                  <div className="flex items-center justify-between py-2 px-3 bg-gray-50 rounded-lg">
+                    <div className="flex items-center space-x-3">
+                      <span className="text-xs text-gray-500">#{recentChecks.length - index}</span>
+                      <div className="flex items-center space-x-2">
+                        {check.ok ? (
+                          <span className="inline-flex items-center w-2 h-2 bg-green-400 rounded-full"></span>
+                        ) : (
+                          <span className="inline-flex items-center w-2 h-2 bg-red-400 rounded-full"></span>
+                        )}
+                        <span className="text-sm text-gray-700">
+                          {check.statusCode ? `${check.statusCode}` : 'N/A'}
+                        </span>
+                        {hasContent && (
+                          <button
+                            onClick={() => toggleExpanded(check.id)}
+                            className="ml-1 w-5 h-5 flex items-center justify-center text-xs font-medium text-gray-500 hover:text-gray-700 bg-gray-200 hover:bg-gray-300 rounded transition-colors"
+                          >
+                            {isExpanded ? '−' : '+'}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex items-center space-x-3 text-sm">
+                      <span className="font-medium text-gray-900">
+                        {check.latencyMs}ms
+                      </span>
+                      <span className="text-gray-500">
+                        {formatRelativeTime(check.checkedAt)}
+                      </span>
+                    </div>
                   </div>
+                  {isExpanded && hasContent && (
+                    <div className="mt-1 ml-8 p-3 bg-gray-100 rounded-lg text-xs font-mono text-gray-700 whitespace-pre-wrap break-all max-h-40 overflow-y-auto">
+                      {check.errorText || check.responseBody}
+                    </div>
+                  )}
                 </div>
-                <div className="flex items-center space-x-3 text-sm">
-                  <span className="font-medium text-gray-900">
-                    {check.latencyMs}ms
-                  </span>
-                  <span className="text-gray-500">
-                    {formatRelativeTime(check.checkedAt)}
-                  </span>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
